@@ -29,6 +29,7 @@
     showSheetScan: true,
     scoreInstrument: "recorder",
     audioService: "youtube",
+    mobilePlayerExpanded: false,
     zoomPct: 100
   };
 
@@ -78,6 +79,7 @@
     songQuickMeta: document.getElementById("songQuickMeta"),
     linkSpotify: document.getElementById("linkSpotify"),
     linkYouTube: document.getElementById("linkYouTube"),
+    btnToggleMobilePlayer: document.getElementById("btnToggleMobilePlayer"),
     mediaPlayers: document.getElementById("mediaPlayers"),
 
     readerTabs: document.querySelectorAll(".reader-tab"),
@@ -236,7 +238,15 @@
 
   function selectAudioService(song, service, autoplay) {
     state.audioService = service === "spotify" ? "spotify" : "youtube";
+    if (autoplay) setMobilePlayerExpanded(true);
     el.mediaPlayers.innerHTML = renderMediaPlayers(song, autoplay);
+  }
+
+  function setMobilePlayerExpanded(expanded) {
+    state.mobilePlayerExpanded = expanded;
+    el.btnToggleMobilePlayer.setAttribute("aria-expanded", expanded ? "true" : "false");
+    el.btnToggleMobilePlayer.textContent = expanded ? "Player ausblenden" : "Player anzeigen";
+    el.mediaPlayers.classList.toggle("mobile-collapsed", !expanded);
   }
 
   function applyTheme() {
@@ -869,6 +879,7 @@
       requestedAudioService === "spotify" || requestedAudioService === "youtube"
         ? requestedAudioService
         : getDefaultAudioService(song);
+    setMobilePlayerExpanded(autoplay === true);
 
     el.songNumberBadge.textContent = "Nr. " + song.number;
     el.songModalTitle.textContent = song.title;
@@ -1262,6 +1273,13 @@
     el.linkYouTube.addEventListener("click", function () {
       if (state.activeSongNumber === null) return;
       selectAudioService(findSongByNumber(state.activeSongNumber), "youtube", true);
+    });
+    el.btnToggleMobilePlayer.addEventListener("click", function () {
+      var expanded = !state.mobilePlayerExpanded;
+      setMobilePlayerExpanded(expanded);
+      if (!expanded && state.activeSongNumber !== null) {
+        selectAudioService(findSongByNumber(state.activeSongNumber), state.audioService, false);
+      }
     });
 
     el.btnScoreFullscreen.addEventListener("click", function () {
