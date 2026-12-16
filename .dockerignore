@@ -1,0 +1,6 @@
+*.pdf
+*.ps1
+*.bat
+.git
+.gitignore
+README.md
