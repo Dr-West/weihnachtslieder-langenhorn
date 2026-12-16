@@ -90,6 +90,9 @@
     btnToggleScoreScan: document.getElementById("btnToggleScoreScan"),
     btnScoreRecorder: document.getElementById("btnScoreRecorder"),
     btnScorePiano: document.getElementById("btnScorePiano"),
+    btnScoreFullscreen: document.getElementById("btnScoreFullscreen"),
+    scoreFullscreenStatus: document.getElementById("scoreFullscreenStatus"),
+    sheetPanel: document.getElementById("sheetPanel"),
     engravedScoreViewport: document.getElementById("engravedScoreViewport"),
     sheetViewport: document.getElementById("sheetViewport"),
     engravedScore: document.getElementById("engravedScore"),
@@ -171,8 +174,8 @@
 
   function getDefaultAudioService(song) {
     var media = mediaEmbeds[String(song.number)] || {};
-    if (media.youtubeEmbedId && /^[\w-]{11}$/.test(media.youtubeEmbedId)) return "youtube";
     if (media.spotifyTrackId && /^[\w]+$/.test(media.spotifyTrackId)) return "spotify";
+    if (media.youtubeEmbedId && /^[\w-]{11}$/.test(media.youtubeEmbedId)) return "youtube";
     return "youtube";
   }
 
@@ -804,8 +807,8 @@
       window.ABCJS.renderAbc("engravedScore", scoreABC, {
         add_classes: true,
         responsive: "resize",
-        scale: 1.15,
-        staffwidth: 860
+        scale: 1,
+        staffwidth: Math.max(480, el.engravedScoreViewport.clientWidth - 32)
       });
     } catch (error) {
       el.scoreUnavailable.textContent = "Der digitale Notensatz konnte nicht dargestellt werden: " + error.message;
@@ -838,6 +841,18 @@
       if (tabName === "sheet") el.readerSplitPane.classList.add("mode-sheet");
       if (tabName === "lyrics") el.readerSplitPane.classList.add("mode-lyrics");
     }
+
+    if (state.activeSongNumber !== null) {
+      window.requestAnimationFrame(function () {
+        renderScore(findSongByNumber(state.activeSongNumber));
+      });
+    }
+  }
+
+  function updateScoreFullscreenButton() {
+    var isFullscreen = document.fullscreenElement === el.sheetPanel;
+    el.btnScoreFullscreen.textContent = isFullscreen ? "Vollbild verlassen" : "Vollbild";
+    el.btnScoreFullscreen.setAttribute("aria-pressed", isFullscreen ? "true" : "false");
   }
 
   function openSong(num, updateHash, requestedAudioService, autoplay) {
@@ -986,6 +1001,9 @@
 
     el.songModal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(function () {
+      if (state.activeSongNumber === num) renderScore(song);
+    });
 
     if (updateHash !== false) {
       history.replaceState(null, "", "#lied-" + song.number);
@@ -993,6 +1011,9 @@
   }
 
   function closeSongModal() {
+    if (document.fullscreenElement === el.sheetPanel) {
+      document.exitFullscreen();
+    }
     el.songModal.classList.add("hidden");
     document.body.style.overflow = "";
     state.activeSongNumber = null;
@@ -1242,6 +1263,33 @@
       selectAudioService(findSongByNumber(state.activeSongNumber), "youtube", true);
     });
 
+    el.btnScoreFullscreen.addEventListener("click", function () {
+      el.scoreFullscreenStatus.textContent = "";
+      var fullscreenAction;
+      if (document.fullscreenElement === el.sheetPanel) {
+        fullscreenAction = document.exitFullscreen();
+      } else if (el.sheetPanel.requestFullscreen) {
+        fullscreenAction = el.sheetPanel.requestFullscreen();
+      } else {
+        el.scoreFullscreenStatus.textContent = "Vollbild wird von diesem Browser nicht unterstützt.";
+        return;
+      }
+
+      Promise.resolve(fullscreenAction)
+        .then(updateScoreFullscreenButton)
+        .catch(function (error) {
+          el.scoreFullscreenStatus.textContent = "Vollbild konnte nicht geöffnet werden: " + error.message;
+        });
+    });
+    document.addEventListener("fullscreenchange", function () {
+      window.requestAnimationFrame(updateScoreFullscreenButton);
+      if (state.activeSongNumber !== null) {
+        window.requestAnimationFrame(function () {
+          renderScore(findSongByNumber(state.activeSongNumber));
+        });
+      }
+    });
+
     el.btnScoreRecorder.addEventListener("click", function () {
       state.scoreInstrument = "recorder";
       if (state.activeSongNumber !== null) renderScore(findSongByNumber(state.activeSongNumber));
@@ -1323,6 +1371,11 @@
       }
 
       if (e.key === "Escape") {
+        if (document.fullscreenElement === el.sheetPanel) {
+          e.preventDefault();
+          document.exitFullscreen();
+          return;
+        }
         if (!el.songModal.classList.contains("hidden")) {
           closeSongModal();
         } else if (!el.numberModal.classList.contains("hidden")) {

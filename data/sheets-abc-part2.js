@@ -9,13 +9,13 @@ window.SHEETS_ABC_PART_2 = {
           "X:31",
           "T:Nikolaus (Lieber, guter Nikolas)",
           "C:Traditionell / Schulfassung (R. A.)",
-          "M:4/4",
+          "M:2/4",
           "L:1/8",
           "Q:1/4=112",
           "K:F",
-          "\"F\"F2 F2 A2 A2 | \"C7\"G2 G2 \"F\"F4 | \"Bb\"B2 B2 \"F\"A2 A2 | \"C7\"G2 G2 \"F\"F4 |",
+          "\"F\"F F A A | \"C7\"G G \"F\"F2 | \"Bb\"B B \"F\"A A | \"C7\"G G \"F\"F2 |",
           "w: Lie-ber, gu-ter Ni-ko-las, bring uns klei-nen Kin-dern was!",
-          "\"F\"c2 c2 \"C7\"B2 B2 | \"F\"A2 A2 \"C7\"G4 | \"F\"F2 A2 \"C7\"G2 E2 | \"F\"F4 z4 :|]",
+          "\"F\"c c \"C7\"B B | \"F\"A A \"C7\"G2 | \"F\"F A \"C7\"G E | \"F\"F2 z2 :|]",
           "w: Die gro-ßen las-se lau-fen, die kön-nen sich was kau-fen!"
         ].join("\n")
       }

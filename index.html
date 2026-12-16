@@ -234,6 +234,7 @@
                   <button id="btnScoreRecorder" class="btn-chip active" type="button" aria-pressed="true">Blockflöte</button>
                   <button id="btnScorePiano" class="btn-chip" type="button" aria-pressed="false">Klavier</button>
                   <button id="btnToggleScoreScan" class="btn-chip" type="button" aria-pressed="false">Originalscan</button>
+                  <button id="btnScoreFullscreen" class="btn-chip" type="button" aria-pressed="false">Vollbild</button>
                 </div>
                 <div id="scanToolbar" class="toolbar-group hidden">
                   <span class="toolbar-title">Originalscan</span>
@@ -250,6 +251,8 @@
                 <button id="btnZoomReset" class="btn-chip" type="button" title="Zurücksetzen">1:1</button>
               </div>
             </div>
+            <p id="scoreFullscreenStatus" class="score-fullscreen-status" role="status" aria-live="polite"></p>
+            <p class="score-source-note">Digitale Noten können vom Heft abweichen. Für den verlässlichen Abgleich bitte den Originalscan einblenden.</p>
             <div id="engravedScoreViewport" class="sheet-viewport">
               <div id="engravedScore" class="engraved-score" aria-label="Digitaler Notensatz"></div>
               <p id="scoreUnavailable" class="score-unavailable hidden" role="status"></p>
