@@ -1587,16 +1587,20 @@ body.candlelight .sheet-panel {
   }
 
   .song-reader {
+    display: block;
     width: 100%;
     max-width: none;
     height: 100vh;
     height: 100dvh;
     border: 0;
     border-radius: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .reader-topbar {
-    order: 0;
     flex-shrink: 0;
     flex-wrap: wrap;
     gap: 0.3rem;
@@ -1619,7 +1623,6 @@ body.candlelight .sheet-panel {
   }
 
   .reader-hero {
-    order: 2;
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.65rem 0.75rem;
@@ -1675,7 +1678,6 @@ body.candlelight .sheet-panel {
   }
 
   .reader-tabs {
-    order: 1;
     flex-shrink: 0;
     gap: 0.15rem;
     padding: 0.3rem 0.4rem 0;
@@ -1687,26 +1689,31 @@ body.candlelight .sheet-panel {
   }
 
   .reader-body {
-    order: 3;
-    overflow: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    display: block;
+    height: auto;
+    overflow: visible;
   }
 
   .reader-split {
     flex: none;
-    min-height: 100%;
-    grid-template-rows: minmax(320px, 45vh) minmax(360px, auto);
+    min-height: 0;
+    grid-template-rows: minmax(320px, auto) minmax(360px, auto);
   }
 
   .reader-split.mode-sheet,
   .reader-split.mode-lyrics {
-    min-height: 100%;
-    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    grid-template-rows: auto;
   }
 
   .lyrics-panel {
     overflow: visible;
+  }
+
+  .history-panel {
+    flex: none;
+    overflow: visible;
+    padding: 0.85rem;
   }
 
   .panel-toolbar {
@@ -1723,11 +1730,9 @@ body.candlelight .sheet-panel {
   }
 
   .sheet-viewport {
+    flex: none;
+    overflow: visible;
     padding: 0.5rem;
-  }
-
-  .history-panel {
-    padding: 0.85rem;
   }
 
   .details-grid {
