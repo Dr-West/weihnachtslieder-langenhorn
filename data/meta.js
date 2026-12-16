@@ -1,9 +1,12 @@
 window.SONGBOOK_META = {
   title: "Weihnachtslieder",
-  subtitle: "Das rote und das grüne Liederbuch · Nr. 1–61",
+  subtitle: "Rotes und grünes Liederbuch · Christmas Carols · Nr. 1–61",
   books: [
     { id: "red", label: "Rotes Buch", range: "1–29", start: 1, end: 29 },
-    { id: "green", label: "Grünes Buch", range: "30–61", start: 30, end: 61 }
+    { id: "green", label: "Grünes Buch", range: "30–42", start: 30, end: 42 }
+  ],
+  collections: [
+    { id: "carols", label: "Christmas Carols", range: "43–61", start: 43, end: 61 }
   ],
   occasions: [
     "Advent",

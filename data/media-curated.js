@@ -1,0 +1,61 @@
+(function () {
+  var youtubeEmbeds = {
+    6: "vbklCyk-oyw",
+    7: "-SnKsuWR__8",
+    8: "7RjAXOcTebI",
+    9: "hQE7M3CR3LU",
+    10: "iRt-jLHeymg",
+    11: "nBQ1G5gjpMg",
+    13: "R8ZAMN1o3IE",
+    14: "J-uYooECTtI",
+    15: "KG3sGDFoZLw",
+    16: "e2NA6hHVTSw",
+    17: "GBpf7O0MkSw",
+    18: "KpDjBp3vbko",
+    19: "27JleM39TPY",
+    20: "gBVWyUNEwTk",
+    21: "pcytZH4AqsA",
+    22: "YnsuvQx42zE",
+    23: "jVZ9gK5jkmc",
+    24: "npP2zDTWkpw",
+    25: "ANXV46f3jo0",
+    26: "Q-QpknByxe4",
+    27: "M5KoWHa7SOI",
+    28: "u3wcfsBMu3A",
+    29: "2uN5VhzR198",
+    30: "SeCZBDCsAPA",
+    32: "iwUr6mxjeOc",
+    33: "TC-ltW6iHno",
+    34: "98MlF0_1bo0",
+    36: "FWm_mRBM8Po",
+    37: "6KeR7QeVNL8",
+    38: "PXpvaHn-Ml4",
+    39: "q91QHRpcVAk",
+    40: "qY3c9IXEZWE",
+    43: "3CWJNqyub3o",
+    44: "GokoQlHoB_I",
+    45: "LRuXdOb6TrA",
+    46: "LRuXdOb6TrA",
+    47: "jBwL3y-Wlms",
+    48: "R2Un5nwlL5w",
+    49: "14x4EgVfldw",
+    50: "9p97sxREC00",
+    51: "jrTDWgeOqjI",
+    52: "nAqM3Gf9qAs",
+    53: "1mItWsC8RtM",
+    54: "MbOXkFFsHQA",
+    55: "oyEyMjdD2uk",
+    56: "l1wHyMR_SCA",
+    57: "ku7ohU1IGls",
+    58: "SIFqnEoctI4",
+    59: "HCDswefIGdQ",
+    60: "3CWJNqyub3o",
+    61: "bMmxhhfQw0c"
+  };
+
+  Object.keys(youtubeEmbeds).forEach(function (number) {
+    window.MEDIA_EMBEDS[number] = Object.assign({}, window.MEDIA_EMBEDS[number] || {}, {
+      youtubeEmbedId: youtubeEmbeds[number]
+    });
+  });
+})();

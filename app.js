@@ -4,6 +4,13 @@
   var songs = window.SONGS || [];
   var meta = window.SONGBOOK_META || { books: [], occasions: [], archivePages: [] };
   var mediaEmbeds = window.MEDIA_EMBEDS || {};
+  var abcSheets = {};
+  Object.keys(window.SHEETS_ABC_PART_1 || {}).forEach(function (number) {
+    abcSheets[number] = window.SHEETS_ABC_PART_1[number];
+  });
+  Object.keys(window.SHEETS_ABC_PART_2 || {}).forEach(function (number) {
+    abcSheets[number] = window.SHEETS_ABC_PART_2[number];
+  });
 
   var state = {
     query: "",
@@ -19,6 +26,9 @@
     readerTab: "split",
     sheetPageIdx: 0,
     useFullPage: false,
+    showSheetScan: false,
+    scoreInstrument: "recorder",
+    audioService: "youtube",
     zoomPct: 100
   };
 
@@ -68,8 +78,6 @@
     songQuickMeta: document.getElementById("songQuickMeta"),
     linkSpotify: document.getElementById("linkSpotify"),
     linkYouTube: document.getElementById("linkYouTube"),
-    linkSpotifyLg: document.getElementById("linkSpotifyLg"),
-    linkYouTubeLg: document.getElementById("linkYouTubeLg"),
     mediaPlayers: document.getElementById("mediaPlayers"),
 
     readerTabs: document.querySelectorAll(".reader-tab"),
@@ -78,6 +86,14 @@
 
     sheetPageSwitch: document.getElementById("sheetPageSwitch"),
     btnToggleFullPage: document.getElementById("btnToggleFullPage"),
+    scanToolbar: document.getElementById("scanToolbar"),
+    btnToggleScoreScan: document.getElementById("btnToggleScoreScan"),
+    btnScoreRecorder: document.getElementById("btnScoreRecorder"),
+    btnScorePiano: document.getElementById("btnScorePiano"),
+    engravedScoreViewport: document.getElementById("engravedScoreViewport"),
+    sheetViewport: document.getElementById("sheetViewport"),
+    engravedScore: document.getElementById("engravedScore"),
+    scoreUnavailable: document.getElementById("scoreUnavailable"),
     btnSheetContrast: document.getElementById("btnSheetContrast"),
     btnZoomOut: document.getElementById("btnZoomOut"),
     btnZoomIn: document.getElementById("btnZoomIn"),
@@ -140,33 +156,84 @@
     })[0] || null;
   }
 
-  function renderBookTag(book) {
-    if (!book) return "";
-    return '<span class="tag-pill book-pill ' + escapeHtml(book.id) + '">' + escapeHtml(book.label) + "</span>";
+  function getCatalogCategory(song) {
+    var book = getBookForSong(song);
+    if (book) return book;
+    return (meta.collections || []).filter(function (collection) {
+      return song.number >= collection.start && song.number <= collection.end;
+    })[0] || null;
   }
 
-  function renderMediaPlayers(song) {
+  function renderCategoryTag(category) {
+    if (!category) return "";
+    return '<span class="tag-pill book-pill ' + escapeHtml(category.id) + '">' + escapeHtml(category.label) + "</span>";
+  }
+
+  function getDefaultAudioService(song) {
     var media = mediaEmbeds[String(song.number)] || {};
-    var players = [];
-    if (media.youtubeEmbedId && /^[\w-]+$/.test(media.youtubeEmbedId)) {
-      players.push(
-        '<div class="media-player"><iframe src="https://www.youtube-nocookie.com/embed/' +
-          encodeURIComponent(media.youtubeEmbedId) +
-          '" title="' +
-          escapeHtml(media.youtubeTitle || song.title + " auf YouTube") +
-          '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div>'
+    if (media.youtubeEmbedId && /^[\w-]{11}$/.test(media.youtubeEmbedId)) return "youtube";
+    if (media.spotifyTrackId && /^[\w]+$/.test(media.spotifyTrackId)) return "spotify";
+    return "youtube";
+  }
+
+  function renderMediaPlayers(song, autoplay) {
+    var media = mediaEmbeds[String(song.number)] || {};
+    var source = state.audioService === "spotify" ? "spotify" : "youtube";
+    var id = source === "spotify" ? media.spotifyTrackId : media.youtubeEmbedId;
+    var title = source === "spotify" ? media.spotifyTitle : media.youtubeTitle;
+    var validId = source === "spotify" ? /^[\w]+$/.test(id || "") : /^[\w-]{11}$/.test(id || "");
+    var url;
+
+    el.linkSpotify.setAttribute("aria-pressed", source === "spotify" ? "true" : "false");
+    el.linkYouTube.setAttribute("aria-pressed", source === "youtube" ? "true" : "false");
+
+    if (!validId) {
+      url = source === "spotify" ? buildSpotifyUrl(song) : buildYouTubeUrl(song);
+      return (
+        '<div class="media-player-missing">' +
+        "<p>Für dieses Lied ist noch keine konkrete Aufnahme auf " +
+        (source === "spotify" ? "Spotify" : "YouTube") +
+        " eingebettet.</p>" +
+        '<a href="' +
+        url +
+        '" title="Suche in diesem Tab öffnen">Passende Aufnahme auf ' +
+        (source === "spotify" ? "Spotify" : "YouTube") +
+        " suchen</a></div>"
       );
     }
-    if (media.spotifyTrackId && /^[\w]+$/.test(media.spotifyTrackId)) {
-      players.push(
-        '<div class="media-player media-player-spotify"><iframe src="https://open.spotify.com/embed/track/' +
-          encodeURIComponent(media.spotifyTrackId) +
-          '?utm_source=generator" title="' +
-          escapeHtml(media.spotifyTitle || song.title + " auf Spotify") +
-          '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>'
-      );
+
+    if (source === "spotify") {
+      url =
+        "https://open.spotify.com/embed/track/" +
+        encodeURIComponent(id) +
+        "?utm_source=generator&autoplay=" +
+        (autoplay ? "1" : "0");
+    } else {
+      url =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(id) +
+        "?playsinline=1&autoplay=" +
+        (autoplay ? "1" : "0");
     }
-    return players.join("");
+
+    return (
+      '<div class="media-player-selected">' +
+      '<p class="media-selected-title">' +
+      escapeHtml(title || song.title) +
+      "</p>" +
+      '<div class="media-player' +
+      (source === "spotify" ? " media-player-spotify" : "") +
+      '"><iframe src="' +
+      url +
+      '" title="' +
+      escapeHtml((title || song.title) + " auf " + (source === "spotify" ? "Spotify" : "YouTube")) +
+      '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div></div>'
+    );
+  }
+
+  function selectAudioService(song, service, autoplay) {
+    state.audioService = service === "spotify" ? "spotify" : "youtube";
+    el.mediaPlayers.innerHTML = renderMediaPlayers(song, autoplay);
   }
 
   function applyTheme() {
@@ -216,28 +283,29 @@
   }
 
   function renderSectionTabs() {
+    var categories = meta.books.concat(meta.collections || []);
     el.sectionTabs.innerHTML =
       '<button type="button" class="section-tab' +
       (state.book === "all" ? " active" : "") +
       '" data-section="all">Alle Lieder <span style="opacity:.7">(1–61)</span></button>' +
-      meta.books
-      .map(function (book) {
-        var active = state.book === book.id ? " active" : "";
+      categories
+        .map(function (category) {
+        var active = state.book === category.id ? " active" : "";
         return (
           '<button type="button" class="section-tab' +
           active +
           '" data-section="' +
-          escapeHtml(book.id) +
+          escapeHtml(category.id) +
           '" data-book="' +
-          escapeHtml(book.id) +
+          escapeHtml(category.id) +
           '">' +
-          escapeHtml(book.label) +
+          escapeHtml(category.label) +
           ' <span style="opacity:.7">(' +
-          escapeHtml(book.range) +
+          escapeHtml(category.range) +
           ")</span></button>"
         );
-      })
-      .join("");
+        })
+        .join("");
   }
 
   function renderOccasionChips() {
@@ -271,7 +339,7 @@
 
     songs.forEach(function (song) {
       if (state.view === "favorites" && !isFavorite(song.number)) return;
-      if (state.book !== "all" && (!getBookForSong(song) || getBookForSong(song).id !== state.book)) return;
+      if (state.book !== "all" && (!getCatalogCategory(song) || getCatalogCategory(song).id !== state.book)) return;
       if (state.occasion !== "all" && song.occasions.indexOf(state.occasion) === -1) return;
 
       if (state.language !== "all") {
@@ -413,7 +481,7 @@
         .map(function (item) {
           var s = item.song;
           var fav = isFavorite(s.number);
-          var book = getBookForSong(s);
+          var category = getCatalogCategory(s);
           return (
             '<div class="song-row" data-song-number="' +
             s.number +
@@ -432,19 +500,19 @@
             '<span class="song-row-sub">' +
             escapeHtml(s.section) +
             " · " +
-            escapeHtml(book ? book.label : "") +
+            escapeHtml(category ? category.label : "") +
             " · " +
             escapeHtml(s.language) +
             (s.keySignature ? " · " + escapeHtml(s.keySignature.split(" ")[0]) : "") +
             "</span>" +
             "</div>" +
             '<div class="card-quick-links">' +
-            '<a class="mini-stream-link mini-spotify" href="' +
-            buildSpotifyUrl(s) +
-            '" target="_blank" rel="noopener noreferrer" title="Spotify" data-no-open="1">S</a>' +
-            '<a class="mini-stream-link mini-youtube" href="' +
-            buildYouTubeUrl(s) +
-            '" target="_blank" rel="noopener noreferrer" title="YouTube" data-no-open="1">▶</a>' +
+            '<button type="button" class="mini-stream-link mini-spotify" data-audio-service="spotify" data-audio-number="' +
+            s.number +
+            '" title="Lied öffnen und auf Spotify abspielen">S</button>' +
+            '<button type="button" class="mini-stream-link mini-youtube" data-audio-service="youtube" data-audio-number="' +
+            s.number +
+            '" title="Lied öffnen und auf YouTube abspielen">▶</button>' +
             '<button type="button" class="btn-card-fav' +
             (fav ? " is-fav" : "") +
             '" data-fav-num="' +
@@ -464,7 +532,7 @@
       .map(function (item) {
         var s = item.song;
         var fav = isFavorite(s.number);
-        var book = getBookForSong(s);
+        var category = getCatalogCategory(s);
         var previewText = item.matchedLine
           ? item.matchedLine
           : s.verses[0] && s.verses[0].lines
@@ -505,7 +573,7 @@
           '<span class="tag-pill tag-lang">' +
           escapeHtml(s.language) +
           "</span>" +
-          renderBookTag(book) +
+          renderCategoryTag(category) +
           '<span class="tag-pill">' +
           escapeHtml(s.occasions[0] || s.section) +
           "</span>" +
@@ -514,12 +582,12 @@
             : "") +
           "</div>" +
           '<div class="card-quick-links">' +
-          '<a class="mini-stream-link mini-spotify" href="' +
-          buildSpotifyUrl(s) +
-          '" target="_blank" rel="noopener noreferrer" title="Auf Spotify anhören/suchen" data-no-open="1">S</a>' +
-          '<a class="mini-stream-link mini-youtube" href="' +
-          buildYouTubeUrl(s) +
-          '" target="_blank" rel="noopener noreferrer" title="Auf YouTube ansehen/suchen" data-no-open="1">▶</a>' +
+          '<button type="button" class="mini-stream-link mini-spotify" data-audio-service="spotify" data-audio-number="' +
+          s.number +
+          '" title="Lied öffnen und auf Spotify abspielen">S</button>' +
+          '<button type="button" class="mini-stream-link mini-youtube" data-audio-service="youtube" data-audio-number="' +
+          s.number +
+          '" title="Lied öffnen und auf YouTube abspielen">▶</button>' +
           "</div>" +
           "</div>" +
           "</article>"
@@ -581,6 +649,177 @@
     el.zoomLabel.textContent = state.zoomPct + "%";
   }
 
+  function getScorePart(score, partId) {
+    if (!score || !score.parts) return null;
+    return score.parts.filter(function (part) {
+      return part.id === partId;
+    })[0] || null;
+  }
+
+  function readABCField(abc, field) {
+    var match = abc.match(new RegExp("^" + field + ":(.+)$", "m"));
+    return match ? match[1].trim() : "";
+  }
+
+  function extractMelodyBody(abc) {
+    var lines = abc.split(/\r?\n/);
+    var hasVoiceMarkers = /\[V:/.test(abc);
+    var musicLines = [];
+
+    lines.forEach(function (line) {
+      var trimmed = line.trim();
+      var voiceMatch = trimmed.match(/^\[V:([^\]]+)\]\s*(.*)$/);
+      if (!trimmed || /^(?:X|T|C|M|L|Q|K|V):|^%%|^w:|^P:/.test(trimmed)) return;
+
+      if (voiceMatch) {
+        if (voiceMatch[1] === "1" || voiceMatch[1] === "RH" || voiceMatch[1] === "melody") {
+          musicLines.push(voiceMatch[2]);
+        }
+      } else if (!hasVoiceMarkers) {
+        musicLines.push(trimmed);
+      }
+    });
+
+    return musicLines.join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function getBarUnits(abc) {
+    var meter = readABCField(abc, "M").match(/^(\d+(?:\+\d+)*)\/(\d+)$/);
+    var unit = readABCField(abc, "L").match(/^1\/(\d+)$/);
+    if (!meter || !unit) return 4;
+
+    var numerator = meter[1].split("+").reduce(function (sum, part) {
+      return sum + parseInt(part, 10);
+    }, 0);
+    return Math.max(1, Math.round((numerator * parseInt(unit[1], 10)) / parseInt(meter[2], 10)));
+  }
+
+  function chordNotes(chord) {
+    var match = chord.match(/^([A-G])([b#]?)(m|dim|aug)?(?:7)?$/);
+    if (!match) return null;
+
+    var pitchClasses = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    var root = (pitchClasses[match[1]] + (match[2] === "#" ? 1 : match[2] === "b" ? 11 : 0)) % 12;
+    var quality = match[3] || "";
+    var third = quality === "m" || quality === "dim" ? 3 : 4;
+    var fifth = quality === "dim" ? 6 : quality === "aug" ? 8 : 7;
+    var spellings = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "_A", "A", "_B", "B"];
+
+    return [root, (root + third) % 12, (root + fifth) % 12]
+      .map(function (pitch) {
+        return spellings[pitch] + ",";
+      })
+      .join("");
+  }
+
+  function buildSimplePianoScore(song, score) {
+    var source = getScorePart(score, "melody") || getScorePart(score, "recorder");
+    if (!source) return null;
+
+    var abc = source.abc;
+    var melody = extractMelodyBody(abc);
+    if (!melody) return null;
+
+    var key = readABCField(abc, "K");
+    var tonic = (key.match(/^([A-G][b#]?)/) || [null, "C"])[1];
+    var tonicChord = tonic + (/m\b/.test(key) ? "m" : "");
+    var currentChord = tonicChord;
+    var barUnits = getBarUnits(abc);
+    var bars = melody.split("|").filter(function (bar) {
+      return bar.replace(/[:\]\[]/g, "").trim() !== "";
+    });
+    var bass = bars.map(function (bar) {
+      var chordMatches = Array.from(bar.matchAll(/"([A-G][b#]?(?:m|dim|aug|7)?)"/g));
+      if (chordMatches.length) currentChord = chordMatches[chordMatches.length - 1][1];
+      var notes = chordNotes(currentChord) || chordNotes(tonicChord);
+      return "[" + notes + "]" + barUnits;
+    });
+
+    return [
+      "X:" + song.number,
+      "T:" + song.title + " (vereinfachter Klaviersatz)",
+      "M:" + (readABCField(abc, "M") || "4/4"),
+      "L:" + (readABCField(abc, "L") || "1/4"),
+      "Q:" + (readABCField(abc, "Q") || "1/4=96"),
+      "%%staves {RH LH}",
+      "V:RH clef=treble name=\"Melodie\"",
+      "V:LH clef=bass name=\"Begleitung\"",
+      "K:" + (key || "C"),
+      "[V:RH] " + melody,
+      "[V:LH] " + bass.join(" | ") + " |]"
+    ].join("\n");
+  }
+
+  function renderScore(song) {
+    var score = abcSheets[String(song.number)];
+    var recorderPart = getScorePart(score, "recorder") || getScorePart(score, "melody");
+    var scoreABC;
+    var generatedPiano = false;
+
+    el.btnScoreRecorder.setAttribute("aria-pressed", state.scoreInstrument === "recorder" ? "true" : "false");
+    el.btnScorePiano.setAttribute("aria-pressed", state.scoreInstrument === "piano" ? "true" : "false");
+    el.btnScoreRecorder.classList.toggle("active", state.scoreInstrument === "recorder");
+    el.btnScorePiano.classList.toggle("active", state.scoreInstrument === "piano");
+    el.btnToggleScoreScan.setAttribute("aria-pressed", state.showSheetScan ? "true" : "false");
+    el.btnToggleScoreScan.classList.toggle("active", state.showSheetScan);
+    el.engravedScoreViewport.classList.toggle("hidden", state.showSheetScan);
+    el.sheetViewport.classList.toggle("hidden", !state.showSheetScan);
+    el.scanToolbar.classList.toggle("hidden", !state.showSheetScan);
+
+    if (state.showSheetScan) return;
+
+    el.engravedScore.innerHTML = "";
+    el.scoreUnavailable.classList.add("hidden");
+    if (!score) {
+      el.scoreUnavailable.textContent = "Für dieses Lied sind noch keine digitalen Noten hinterlegt.";
+      el.scoreUnavailable.classList.remove("hidden");
+      return;
+    }
+
+    if (state.scoreInstrument === "piano") {
+      var pianoPart = getScorePart(score, "piano");
+      if (pianoPart) {
+        scoreABC = pianoPart.abc;
+      } else {
+        scoreABC = buildSimplePianoScore(song, score);
+        generatedPiano = true;
+      }
+    } else {
+      scoreABC = recorderPart && recorderPart.abc;
+    }
+
+    if (!scoreABC) {
+      el.scoreUnavailable.textContent = "Für diese Besetzung konnte kein Notensatz erstellt werden.";
+      el.scoreUnavailable.classList.remove("hidden");
+      return;
+    }
+
+    if (!window.ABCJS || typeof window.ABCJS.renderAbc !== "function") {
+      el.scoreUnavailable.textContent = "Die Notensatz-Bibliothek konnte nicht geladen werden.";
+      el.scoreUnavailable.classList.remove("hidden");
+      return;
+    }
+
+    try {
+      window.ABCJS.renderAbc("engravedScore", scoreABC, {
+        add_classes: true,
+        responsive: "resize",
+        scale: 1.15,
+        staffwidth: 860
+      });
+    } catch (error) {
+      el.scoreUnavailable.textContent = "Der digitale Notensatz konnte nicht dargestellt werden: " + error.message;
+      el.scoreUnavailable.classList.remove("hidden");
+      return;
+    }
+
+    if (generatedPiano) {
+      el.scoreUnavailable.textContent =
+        "Vereinfachter Klaviersatz aus Melodie und Akkordsymbolen; bitte vor Aufführungen musikalisch prüfen.";
+      el.scoreUnavailable.classList.remove("hidden");
+    }
+  }
+
   function setReaderTab(tabName) {
     state.readerTab = tabName;
     el.readerTabs.forEach(function (tab) {
@@ -601,14 +840,19 @@
     }
   }
 
-  function openSong(num, updateHash) {
+  function openSong(num, updateHash, requestedAudioService, autoplay) {
     var song = findSongByNumber(num);
     if (!song) return;
 
     state.activeSongNumber = num;
     state.sheetPageIdx = 0;
     state.useFullPage = false;
+    state.showSheetScan = false;
     state.zoomPct = 100;
+    state.audioService =
+      requestedAudioService === "spotify" || requestedAudioService === "youtube"
+        ? requestedAudioService
+        : getDefaultAudioService(song);
 
     el.songNumberBadge.textContent = "Nr. " + song.number;
     el.songModalTitle.textContent = song.title;
@@ -627,12 +871,12 @@
       .filter(Boolean)
       .join(" · ");
 
-    var book = getBookForSong(song);
+    var category = getCatalogCategory(song);
     var badgesHtml =
       '<span class="tag-pill tag-lang">' +
       escapeHtml(song.language) +
       "</span>" +
-      renderBookTag(book) +
+      renderCategoryTag(category) +
       '<span class="tag-pill">' +
       escapeHtml(song.section) +
       "</span>";
@@ -641,13 +885,7 @@
     });
     el.readerBadges.innerHTML = badgesHtml;
 
-    var spUrl = buildSpotifyUrl(song);
-    var ytUrl = buildYouTubeUrl(song);
-    el.linkSpotify.href = spUrl;
-    el.linkYouTube.href = ytUrl;
-    el.linkSpotifyLg.href = spUrl;
-    el.linkYouTubeLg.href = ytUrl;
-    el.mediaPlayers.innerHTML = renderMediaPlayers(song);
+    selectAudioService(song, state.audioService, autoplay !== false && updateHash !== false);
 
     updateReaderFavButton(num);
 
@@ -712,7 +950,7 @@
 
     // Details & History
     var details = [
-      { label: "Buch & Original-Nummer", value: (book ? book.label + " · " : "") + "Nr. " + song.number + " (" + song.section + ")" },
+      { label: "Buch / Bereich & Original-Nummer", value: (category ? category.label + " · " : "") + "Nr. " + song.number + " (" + song.section + ")" },
       { label: "Textdichter", value: song.authors.lyrics || "Unbekannt / Überliefert" },
       { label: "Komponist / Melodie", value: song.authors.music || "Unbekannt / Überliefert" },
       { label: "Entstehung / Epoche", value: song.year || "Traditionell" },
@@ -740,6 +978,7 @@
     el.historyText.textContent = song.history;
 
     renderSheetImage(song);
+    renderScore(song);
     setReaderTab(state.readerTab || "split");
 
     el.btnPrevSong.disabled = song.number <= 1;
@@ -898,6 +1137,18 @@
     el.songsContainer.addEventListener("click", function (e) {
       if (e.target.closest("[data-no-open='1']")) return;
 
+      var audioBtn = e.target.closest("[data-audio-service]");
+      if (audioBtn) {
+        e.stopPropagation();
+        openSong(
+          parseInt(audioBtn.getAttribute("data-audio-number"), 10),
+          true,
+          audioBtn.getAttribute("data-audio-service"),
+          true
+        );
+        return;
+      }
+
       var favBtn = e.target.closest("[data-fav-num]");
       if (favBtn) {
         e.stopPropagation();
@@ -980,6 +1231,28 @@
 
     el.btnPrintSong.addEventListener("click", function () {
       window.print();
+    });
+
+    el.linkSpotify.addEventListener("click", function () {
+      if (state.activeSongNumber === null) return;
+      selectAudioService(findSongByNumber(state.activeSongNumber), "spotify", true);
+    });
+    el.linkYouTube.addEventListener("click", function () {
+      if (state.activeSongNumber === null) return;
+      selectAudioService(findSongByNumber(state.activeSongNumber), "youtube", true);
+    });
+
+    el.btnScoreRecorder.addEventListener("click", function () {
+      state.scoreInstrument = "recorder";
+      if (state.activeSongNumber !== null) renderScore(findSongByNumber(state.activeSongNumber));
+    });
+    el.btnScorePiano.addEventListener("click", function () {
+      state.scoreInstrument = "piano";
+      if (state.activeSongNumber !== null) renderScore(findSongByNumber(state.activeSongNumber));
+    });
+    el.btnToggleScoreScan.addEventListener("click", function () {
+      state.showSheetScan = !state.showSheetScan;
+      if (state.activeSongNumber !== null) renderScore(findSongByNumber(state.activeSongNumber));
     });
 
     el.readerTabs.forEach(function (tab) {

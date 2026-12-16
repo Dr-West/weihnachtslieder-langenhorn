@@ -1,18 +1,21 @@
 # Weihnachtslieder – das interaktive Langenhorner Liederbuch
 
-Eine statische Web-App für die Lieder aus `Weihnachtslieder (2).pdf`. Die Titel behalten ihre Originalnummern (1–61) und sind den beiden Büchern zugeordnet:
+Eine statische Web-App für die Lieder aus `Weihnachtslieder (2).pdf`. Die Titel behalten ihre Originalnummern (1–61). Der Katalog ist in die beiden Bücher und die Christmas Carols gegliedert:
 
 - **Rotes Buch:** Nr. 1–29
-- **Grünes Buch:** Nr. 30–61
+- **Grünes Buch:** Nr. 30–42
+- **Christmas Carols:** Nr. 43–61
 
 ## Funktionen
 
 - Liedauswahl über Nummer, Titel, Text, Komponist oder Dichter
-- Filter für rotes und grünes Buch, Anlass und Sprache
-- Hochauflösende Notenbilder mit Zoom, Ganzseitenansicht und Nacht-Kontrast
+- Filter für rotes und grünes Buch, Christmas Carols, Anlass und Sprache
+- Digital gesetzte Blockflötennoten sowie Klaviersätze; für fehlende Klavierfassungen erzeugt die App eine vereinfachte Akkordbegleitung
+- Original-Notenscans bleiben als Vergleichsoption mit Zoom, Ganzseitenansicht und Nacht-Kontrast verfügbar
 - Lesbarer Liedtext mit anpassbarer Schriftgröße und Singmodus
 - Hintergrundinformationen, Entstehungsdaten, Besetzung und Tonart
-- Eingebettete YouTube- und Spotify-Player für hinterlegte Aufnahmen sowie Suchlinks für weitere Versionen
+- Kuratierte YouTube-Aufnahmen werden direkt im App-Player geladen und beim Öffnen eines Liedes zum Starten aufgefordert; Spotify-Aufnahmen werden eingebettet, sofern eine konkrete Track-ID vorliegt
+- Für Dienste ohne verifizierte Einbettung bietet die App eine Suche, die im selben Tab geöffnet wird
 - Merkliste, Druckansicht, Tastaturkürzel und mobil nutzbares Layout
 
 ## Lokal starten
