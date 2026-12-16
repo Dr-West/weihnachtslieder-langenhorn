@@ -1462,12 +1462,258 @@ body.candlelight .sheet-panel {
     display: none;
   }
 
+  .site-header {
+    position: static;
+  }
+
+  .header-inner {
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+
+  .header-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .header-actions .btn-ghost {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.4rem;
+  }
+
+  .header-actions .btn-label {
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+
+  .search-bar-wrap {
+    padding: 0.2rem 0.75rem 0.6rem;
+  }
+
+  .search-input-box {
+    flex-basis: 100%;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  #searchInput {
+    min-height: 44px;
+    padding-right: 2.8rem;
+  }
+
+  .quick-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-switch {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .view-btn {
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .select-filter {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .filters-row,
+  .occasion-row {
+    padding-inline: 0.75rem;
+  }
+
+  .section-tab,
+  .occasion-chip {
+    min-height: 40px;
+  }
+
+  .occasion-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .occasion-chips {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .occasion-chip {
+    flex: 0 0 auto;
+  }
+
+  .main-content {
+    min-height: auto;
+    padding: 0.85rem 0.75rem;
+  }
+
+  .results-meta {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .songs-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  .song-card {
+    padding: 0.8rem;
+  }
+
+  #songModal.modal-backdrop {
+    align-items: stretch;
+    padding: 0;
+  }
+
   .song-reader {
-    height: 96vh;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .reader-topbar {
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .reader-nav-group,
+  .reader-actions {
+    gap: 0.25rem;
+  }
+
+  .reader-topbar .btn-sm,
+  .reader-topbar .btn-icon-circle {
+    min-height: 44px;
+  }
+
+  .reader-topbar .btn-icon-circle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .reader-hero {
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .reader-hero-main {
+    flex-basis: 100%;
   }
 
   .reader-title {
     font-size: 1.25rem;
+  }
+
+  .reader-quick-meta {
+    font-size: 0.78rem;
+  }
+
+  .streaming-actions {
+    width: 100%;
+    gap: 0.45rem;
+  }
+
+  .streaming-actions .btn-stream {
+    justify-content: center;
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+
+  .media-players {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .reader-tabs {
+    flex-shrink: 0;
+    gap: 0.15rem;
+    padding: 0.3rem 0.4rem 0;
+  }
+
+  .reader-tab {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .reader-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .reader-split {
+    flex: none;
+    min-height: 100%;
+    grid-template-rows: minmax(320px, 45vh) minmax(360px, auto);
+  }
+
+  .reader-split.mode-sheet,
+  .reader-split.mode-lyrics {
+    min-height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .lyrics-panel {
+    overflow: visible;
+  }
+
+  .panel-toolbar {
+    padding: 0.45rem 0.55rem;
+  }
+
+  .toolbar-group {
+    gap: 0.3rem;
+  }
+
+  .btn-chip {
+    min-height: 40px;
+    padding: 0.35rem 0.5rem;
+  }
+
+  .sheet-viewport {
+    padding: 0.5rem;
+  }
+
+  .history-panel {
+    padding: 0.85rem;
+  }
+
+  .details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .number-jump-grid {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 0.4rem;
+    padding: 0.75rem;
+  }
+
+  .jump-cell {
+    min-height: 44px;
   }
 }
 
