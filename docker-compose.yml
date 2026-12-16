@@ -1,0 +1,7 @@
+services:
+  weihnachtslieder:
+    build: .
+    container_name: weihnachtslieder-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
