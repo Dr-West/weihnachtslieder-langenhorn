@@ -26,7 +26,7 @@
     readerTab: "split",
     sheetPageIdx: 0,
     useFullPage: false,
-    showSheetScan: false,
+    showSheetScan: true,
     scoreInstrument: "recorder",
     audioService: "youtube",
     zoomPct: 100
@@ -765,6 +765,7 @@
     el.btnScorePiano.classList.toggle("active", state.scoreInstrument === "piano");
     el.btnToggleScoreScan.setAttribute("aria-pressed", state.showSheetScan ? "true" : "false");
     el.btnToggleScoreScan.classList.toggle("active", state.showSheetScan);
+    el.btnToggleScoreScan.textContent = state.showSheetScan ? "Digitale Noten" : "Originalscan";
     el.engravedScoreViewport.classList.toggle("hidden", state.showSheetScan);
     el.sheetViewport.classList.toggle("hidden", !state.showSheetScan);
     el.scanToolbar.classList.toggle("hidden", !state.showSheetScan);
@@ -862,7 +863,7 @@
     state.activeSongNumber = num;
     state.sheetPageIdx = 0;
     state.useFullPage = false;
-    state.showSheetScan = false;
+    state.showSheetScan = true;
     state.zoomPct = 100;
     state.audioService =
       requestedAudioService === "spotify" || requestedAudioService === "youtube"
@@ -900,7 +901,7 @@
     });
     el.readerBadges.innerHTML = badgesHtml;
 
-    selectAudioService(song, state.audioService, autoplay !== false && updateHash !== false);
+    selectAudioService(song, state.audioService, autoplay === true);
 
     updateReaderFavButton(num);
 

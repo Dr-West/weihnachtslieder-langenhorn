@@ -11,10 +11,10 @@ Eine statische Web-App für die Lieder aus `Weihnachtslieder (2).pdf`. Die Titel
 - Liedauswahl über Nummer, Titel, Text, Komponist oder Dichter
 - Filter für rotes und grünes Buch, Christmas Carols, Anlass und Sprache
 - Digital gesetzte Blockflötennoten und Klaviersätze mit Vollbildansicht; vereinfachte Klavierbegleitungen sind als solche gekennzeichnet
-- Original-Notenscans bleiben zum Abgleich mit Zoom, Ganzseitenansicht und Nacht-Kontrast verfügbar, da nicht jede digitale Transkription redaktionell geprüft ist
+- Während der Prüfung aller digitalen Transkriptionen werden zuerst die verlässlichen Original-Notenscans angezeigt; die digitale Fassung bleibt über die Notenansicht erreichbar
 - Lesbarer Liedtext mit anpassbarer Schriftgröße und Singmodus
 - Hintergrundinformationen, Entstehungsdaten, Besetzung und Tonart
-- Kompakter In-App-Player: Spotify wird bevorzugt, wenn eine Track-ID vorliegt; sonst wird YouTube verwendet. Browser können automatisches Abspielen blockieren
+- Kompakter In-App-Player: Spotify wird bevorzugt, wenn eine Track-ID vorliegt; sonst wird YouTube verwendet. Beim Öffnen eines Liedes startet keine Wiedergabe; ein Audio-Schnellstart fordert sie ausdrücklich an
 - Für Dienste ohne verifizierte Einbettung bietet die App eine Suche, die im selben Tab geöffnet wird
 - Merkliste, Druckansicht, Tastaturkürzel und mobil nutzbares Layout
 

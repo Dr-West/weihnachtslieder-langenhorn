@@ -862,7 +862,7 @@ window.SHEETS_ABC_PART_2 = {
           "V:RH clef=treble",
           "V:LH clef=bass",
           "K:F",
-          "[V:RH] \"F\"C2 | C2 C2 F2 F2 | F2 E F G2 A2 | \"C7\"B2 G2 A2 B2 | \"F\"A4 z2 c2 |",
+          "[V:RH] \"F\"C C | C2 C2 F2 F2 | F2 E F G2 A2 | \"C7\"B2 G2 A2 B2 | \"F\"A4 z2 c2 |",
           "w: 1.~On the first day of Christ-mas my true love sent to me A",
           "[V:LH] z2 | F,2 C,2 F,2 C,2 | F,2 C,2 C,2 F,2 | C,2 E,2 F,2 C,2 | F,4 z2 A,2 |",
           "[V:RH] \"F\"d2 B2 \"Bb\"G2 F2 | \"F\"A2 B2 \"C7\"G4 | \"F\"F4 z4 |",
@@ -883,7 +883,7 @@ window.SHEETS_ABC_PART_2 = {
           "L:1/8",
           "Q:1/4=116",
           "K:F",
-          "\"F\"C2 | C2 C2 F2 F2 | F2 EF G2 A2 | \"C7\"B2 G2 A2 B2 | \"F\"A4 z2 c2 | \"F\"d2 B2 \"Bb\"G2 F2 | \"F\"A2 B2 \"C7\"G4 | \"F\"F4 z4 |",
+          "\"F\"C C | C2 C2 F2 F2 | F2 EF G2 A2 | \"C7\"B2 G2 A2 B2 | \"F\"A4 z2 c2 | \"F\"d2 B2 \"Bb\"G2 F2 | \"F\"A2 B2 \"C7\"G4 | \"F\"F4 z4 |",
           "w: 1.~On the first day of Christ-mas my true love sent to me A par-tridge in a pear tree.",
           "\"F\"c4 \"Bdim\"=B2 c2 | \"C7\"d4 c4 | \"F\"c2 A2 \"Gm7\"B2 G2 | \"C7\"A2 F2 \"F\"G2 E2 | \"F\"F4 z4 |]",
           "w: Five gold rings! Four cal-ling birds, three French hens, two tur-tle doves!"

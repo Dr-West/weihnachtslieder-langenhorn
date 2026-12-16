@@ -560,7 +560,7 @@ window.SHEETS_ABC_PART_1 = {
     parts: [
       {
         id: "recorder",
-        label: "Blockflöte / Wechselgesang",
+        label: "Blockflöte (unvollständig)",
         abc: [
           "X:15",
           "T:Quem pastores (Den die Hirten lobeten sehre)",

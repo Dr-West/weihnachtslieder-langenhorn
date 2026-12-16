@@ -7,7 +7,7 @@ window.SONGS_PART_2 = [
     occasions: ["Nikolaus & Schule"],
     language: "Deutsch",
     keySignature: "F-Dur",
-    timeSignature: "4/4",
+    timeSignature: "2/4",
     authors: {
       lyrics: "Traditionelles Volksgut (Kinderreim zum Nikolaustag)",
       music: "Volksweise / Schulfassung („R. A.“)",
