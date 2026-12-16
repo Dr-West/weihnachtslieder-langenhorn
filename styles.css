@@ -1592,6 +1592,7 @@ body.candlelight .sheet-panel {
   }
 
   .reader-topbar {
+    order: 0;
     flex-shrink: 0;
     flex-wrap: wrap;
     gap: 0.3rem;
@@ -1614,6 +1615,7 @@ body.candlelight .sheet-panel {
   }
 
   .reader-hero {
+    order: 2;
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.65rem 0.75rem;
@@ -1649,6 +1651,7 @@ body.candlelight .sheet-panel {
   }
 
   .reader-tabs {
+    order: 1;
     flex-shrink: 0;
     gap: 0.15rem;
     padding: 0.3rem 0.4rem 0;
@@ -1660,6 +1663,7 @@ body.candlelight .sheet-panel {
   }
 
   .reader-body {
+    order: 3;
     overflow: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
